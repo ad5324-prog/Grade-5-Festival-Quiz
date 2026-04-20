@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Holiday Learning Fun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e0e5ec;
+            --text-color: #2d3436;
+            --primary: #4facfe;
+            --success: #00b894;
+            --danger: #ff7675;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Nav Bar */
+        nav {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-color);
+            box-shadow: 0 4px 10px var(--shadow-dark);
+            z-index: 100;
+        }
+
+        .nav-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-color);
+            box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .nav-btn:active {
+            box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+        }
+
+        /* Screens */
+        main {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 3D UI Elements */
+        .card-3d {
+            background: var(--bg-color);
+            border-radius: 25px;
+            box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-3d {
+            display: block;
+            width: 100%;
+            padding: 25px;
+            margin: 20px 0;
+            border: none;
+            border-radius: 20px;
+            background: var(--bg-color);
+            box-shadow: 8px 8px 15px var(--shadow-dark), -8px -8px 15px var(--shadow-light);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .btn-3d:active {
+            box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+            transform: scale(0.98);
+        }
+
+        .btn-option { font-size: 1.2rem; color: var(--text-color); }
+
+        /* Review Styles */
+        .section-title { font-size: 2rem; color: var(--danger); margin-top: 30px; }
+        .vocab-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 15px 0; }
+        .vocab-item { padding: 15px; border-radius: 15px; background: var(--bg-color); box-shadow: 4px 4px 8px var(--shadow-dark); }
+        .sentence-box { font-style: italic; color: #555; font-size: 1.1rem; line-height: 1.6; }
+
+        /* Popups */
+        #feedback-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(224, 229, 236, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .feedback-icon { font-size: 8rem; margin-bottom: 20px; }
+        .feedback-msg { font-size: 1.8rem; margin-bottom: 20px; }
+
+        /* Matching Game */
+        .match-container { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+        .match-col { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .match-item { 
+            padding: 20px; border-radius: 15px; 
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            font-size: 2rem; cursor: pointer;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+        }
+        .match-item.selected { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: inset 4px 4px 8px rgba(0,0,0,0.2);
+        }
+        .match-item.matched {
+            opacity: 0.5;
+            cursor: default;
+            box-shadow: none;
+            background: #d1d8e0;
+        }
+
+        /* Score Display */
+        .final-score { font-size: 4rem; color: var(--primary); margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button class="nav-btn" onclick="goToHome()">🏠 Home</button>
+        <button class="nav-btn" onclick="toggleFS()">🖥️ Full Screen</button>
+        <button class="nav-btn" onclick="showScreen('results')">⏹️ End Quiz</button>
+    </nav>
+
+    <main>
+        <!-- HOME PAGE -->
+        <section id="home" class="screen active">
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Holiday Fun!</h1>
+            <p>Choose an activity to start</p>
+            <button class="btn-3d" onclick="showScreen('vocab')">📚 Review Vocabulary</button>
+            <button class="btn-3d" onclick="startQuiz('standard')">✏️ Start Quiz</button>
+            <button class="btn-3d" style="color: #6c5ce7;" onclick="startQuiz('match')">🧩 Match: Picture & Word</button>
+            <button class="btn-3d" style="color: #e67e22;" onclick="startQuiz('translate')">🈳 Translate: Chinese to English</button>
+        </section>
+
+        <!-- REVIEW VOCABULARY -->
+        <section id="vocab" class="screen">
+            <h2 style="font-size: 2rem;">Vocabulary & Sentences</h2>
+            
+            <div class="card-3d">
+                <div class="section-title">🎄 Christmas</div>
+                <div class="vocab-list">
+                    <div class="vocab-item">🎁 gift</div>
+                    <div class="vocab-item">🎄 tree</div>
+                    <div class="vocab-item">👨‍👩‍👧 family</div>
+                </div>
+                <div class="sentence-box">
+                    It is Christmas. <br> I get gifts. <br> I celebrate with my family.
+                </div>
+            </div>
+
+            <div class="card-3d">
+                <div class="section-title">🧧 Chinese New Year</div>
+                <div class="vocab-list">
+                    <div class="vocab-item">🧧 lucky money</div>
+                    <div class="vocab-item">🍲 dinner</div>
+                    <div class="vocab-item">🏠 family</div>
+                </div>
+                <div class="sentence-box">
+                    It is Chinese New Year. <br> I get lucky money. <br> We have dinner.
+                </div>
+            </div>
+
+            <div class="card-3d">
+                <div class="section-title">🎃 Halloween</div>
+                <div class="vocab-list">
+                    <div class="vocab-item">🍬 candy</div>
+                    <div class="vocab-item">👺 costume</div>
+                    <div class="vocab-item">🎃 pumpkin</div>
+                </div>
+                <div class="sentence-box">
+                    It is Halloween. <br> I get candy. <br> I wear a costume.
+                </div>
+            </div>
+
+            <div class="card-3d">
+                <div class="section-title">🌕 Mid-Autumn Festival</div>
+                <div class="vocab-list">
+                    <div class="vocab-item">🥮 moon cake</div>
+                    <div class="vocab-item">🌕 moon</div>
+                    <div class="vocab-item">👪 family</div>
+                </div>
+                <div class="sentence-box">
+                    It is the Mid-Autumn Festival. <br> I eat moon cakes. <br> We watch the moon.
+                </div>
+            </div>
+            <div style="height: 50px;"></div>
+        </section>
+
+        <!-- QUIZ SCREEN -->
+        <section id="quiz" class="screen">
+            <div id="quiz-header" style="font-size: 1.2rem; font-weight: 600; margin-bottom: 10px;">Question 1</div>
+            <div id="question-text" style="font-size: 1.8rem; margin-bottom: 20px;">What do you get?</div>
+            <div id="options-container"></div>
+        </section>
+
+        <!-- MATCHING SCREEN -->
+        <section id="match" class="screen">
+            <h2 id="match-header" style="margin-bottom: 10px;">Match them!</h2>
+            <div class="match-container">
+                <div id="match-left" class="match-col"></div>
+                <div id="match-right" class="match-col"></div>
+            </div>
+        </section>
+
+        <!-- RESULTS SCREEN -->
+        <section id="results" class="screen">
+            <h2 style="font-size: 2.5rem;">Quiz Complete!</h2>
+            <div class="final-score" id="score-display">0 / 0</div>
+            <button class="btn-3d" onclick="goToHome()">🔄 Try Again</button>
+        </section>
+    </main>
+
+    <!-- FEEDBACK POPUP -->
+    <div id="feedback-overlay">
+        <div id="feedback-icon" class="feedback-icon">✅</div>
+        <div id="feedback-msg" class="feedback-msg">Correct!</div>
+        <button class="btn-3d" style="width: 250px;" onclick="closeFeedback()">Next</button>
+    </div>
+
+    <script>
+        const holidays = [
+            { name: "Christmas", items: [{en: "gift", cn: "禮物", icon: "🎁"}, {en: "tree", cn: "樹", icon: "🎄"}, {en: "family", cn: "家人", icon: "👨‍👩‍👧"}] },
+            { name: "Chinese New Year", items: [{en: "lucky money", cn: "紅包", icon: "🧧"}, {en: "dinner", cn: "晚餐", icon: "🍲"}] },
+            { name: "Halloween", items: [{en: "candy", cn: "糖果", icon: "🍬"}, {en: "costume", cn: "服裝", icon: "👺"}, {en: "pumpkin", cn: "南瓜", icon: "🎃"}] },
+            { name: "Mid-Autumn Festival", items: [{en: "moon cake", cn: "月餅", icon: "🥮"}, {en: "moon", cn: "月亮", icon: "🌕"}] }
+        ];
+
+        const standardQuestionsRaw = [
+            { q: "What do you get on Christmas?", a: ["Candy", "Gifts", "Moon cakes"], c: 1, expl: "On Christmas, we get gifts 🎁!" },
+            { q: "Who do you celebrate with?", a: ["My family", "My teacher", "My friend"], c: 0, expl: "We celebrate with our family 👨‍👩‍👧." },
+            { q: "When is Christmas?", a: ["It is on December 25.", "I like Christmas.", "At home"], c: 0, expl: "Christmas is on December 25." },
+            { q: "What do you get on Chinese New Year?", a: ["Candy", "Gifts", "Lucky money"], c: 2, expl: "We get red envelopes with lucky money 🧧." },
+            { q: "What do families do on Chinese New Year?", a: ["Have dinner", "Watch TV", "Go to school"], c: 0, expl: "Families gather for a big dinner 🍲." },
+            { q: "What do you get on Halloween?", a: ["Gifts", "Candy", "Moon cakes"], c: 1, expl: "Trick or treat! We get candy 🍬." },
+            { q: "What do you wear on Halloween?", a: ["A hat", "A costume", "Shoes"], c: 1, expl: "We wear a costume 👺 to look like characters." },
+            { q: "What do you eat on Mid-Autumn Festival?", a: ["Dumplings", "Moon cakes", "Candy"], c: 1, expl: "We eat round moon cakes 🥮." },
+            { q: "What do you watch on Mid-Autumn Festival?", a: ["The sun", "The moon", "The stars"], c: 1, expl: "We look at the beautiful full moon 🌕." }
+        ];
+
+        let state = {
+            mode: '',
+            index: 0,
+            score: 0,
+            total: 0,
+            questions: [],
+            matchingPairs: 0,
+            leftSelected: null,
+            rightSelected: null
+        };
+
+        // Utility: Shuffle Array
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function goToHome() {
+            showScreen('home');
+        }
+
+        function startQuiz(type) {
+            state.mode = type;
+            state.index = 0;
+            state.score = 0;
+            state.leftSelected = null;
+            state.rightSelected = null;
+            
+            if (type === 'standard') {
+                state.questions = shuffle([...standardQuestionsRaw]);
+                state.total = state.questions.length;
+                showScreen('quiz');
+                loadStandard();
+            } else if (type === 'translate') {
+                // Pick 8 random unique translations each time
+                const allItems = holidays.flatMap(h => h.items);
+                state.questions = shuffle([...allItems]).slice(0, 8);
+                state.total = state.questions.length;
+                showScreen('quiz');
+                loadTranslate();
+            } else if (type === 'match') {
+                state.total = 4;
+                showScreen('match');
+                loadMatch();
+            }
+        }
+
+        // --- Standard Quiz Logic ---
+        function loadStandard() {
+            const q = state.questions[state.index];
+            document.getElementById('quiz-header').innerText = `Question ${state.index + 1} of ${state.total}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // Map original index to keep track of correct answer after shuffle
+            const choices = q.a.map((text, idx) => ({ text, isCorrect: idx === q.c }));
+            shuffle(choices);
+
+            choices.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-3d btn-option';
+                btn.innerText = opt.text;
+                btn.onclick = () => {
+                    showFeedback(opt.isCorrect, q.expl);
+                    if (opt.isCorrect) state.score++;
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- Translation Quiz Logic ---
+        function loadTranslate() {
+            const target = state.questions[state.index];
+            const allItems = holidays.flatMap(h => h.items);
+            
+            // Generate distractors
+            const distractors = allItems
+                .filter(i => i.en !== target.en)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 2);
+            
+            const options = shuffle([target, ...distractors]);
+
+            document.getElementById('quiz-header').innerText = `Translation ${state.index + 1} of ${state.total}`;
+            document.getElementById('question-text').innerText = `What is "${target.cn}" in English?`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-3d btn-option';
+                btn.innerText = opt.en;
+                btn.onclick = () => {
+                    const isCorrect = (opt.en === target.en);
+                    showFeedback(isCorrect, `"${target.cn}" is "${target.en}".`);
+                    if (isCorrect) state.score++;
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- Matching Logic ---
+        function loadMatch() {
+            const allItems = holidays.flatMap(h => h.items);
+            const selectedItems = shuffle([...allItems]).slice(0, 4);
+            
+            state.matchingPairs = selectedItems.length;
+            const leftCol = document.getElementById('match-left');
+            const rightCol = document.getElementById('match-right');
+            leftCol.innerHTML = ''; 
+            rightCol.innerHTML = '';
+
+            const leftData = shuffle(selectedItems.map(i => ({ val: i.icon, id: i.en })));
+            const rightData = shuffle(selectedItems.map(i => ({ val: i.en, id: i.en })));
+
+            leftData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerText = item.val;
+                div.dataset.id = item.id;
+                div.onclick = () => selectMatch(div, 'left');
+                leftCol.appendChild(div);
+            });
+
+            rightData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerText = item.val;
+                div.dataset.id = item.id;
+                div.onclick = () => selectMatch(div, 'right');
+                rightCol.appendChild(div);
+            });
+        }
+
+        function selectMatch(el, side) {
+            if (el.classList.contains('matched')) return;
+            
+            // Clear previous selection on same side
+            const siblings = el.parentElement.querySelectorAll('.match-item');
+            siblings.forEach(s => s.classList.remove('selected'));
+            
+            el.classList.add('selected');
+            if (side === 'left') state.leftSelected = el;
+            else state.rightSelected = el;
+
+            if (state.leftSelected && state.rightSelected) {
+                if (state.leftSelected.dataset.id === state.rightSelected.dataset.id) {
+                    // Match found
+                    state.leftSelected.classList.add('matched');
+                    state.rightSelected.classList.add('matched');
+                    state.leftSelected.classList.remove('selected');
+                    state.rightSelected.classList.remove('selected');
+                    state.leftSelected = null;
+                    state.rightSelected = null;
+                    state.score++;
+                    state.matchingPairs--;
+                    
+                    if (state.matchingPairs === 0) {
+                        setTimeout(() => {
+                            showScreen('results');
+                            document.getElementById('score-display').innerText = `${state.score} / ${state.total}`;
+                        }, 500);
+                    }
+                } else {
+                    // Mismatch
+                    const l = state.leftSelected;
+                    const r = state.rightSelected;
+                    state.leftSelected = null;
+                    state.rightSelected = null;
+                    setTimeout(() => {
+                        l.classList.remove('selected');
+                        r.classList.remove('selected');
+                    }, 400);
+                }
+            }
+        }
+
+        // --- Feedback Overlay ---
+        function showFeedback(correct, explanation) {
+            const overlay = document.getElementById('feedback-overlay');
+            const icon = document.getElementById('feedback-icon');
+            const msg = document.getElementById('feedback-msg');
+            
+            overlay.style.display = 'flex';
+            if (correct) {
+                icon.innerText = "✅";
+                icon.style.color = "var(--success)";
+                msg.innerText = "Correct!";
+            } else {
+                icon.innerText = "❌";
+                icon.style.color = "var(--danger)";
+                msg.innerText = explanation;
+            }
+        }
+
+        function closeFeedback() {
+            document.getElementById('feedback-overlay').style.display = 'none';
+            state.index++;
+            if (state.index < state.total) {
+                if (state.mode === 'standard') loadStandard();
+                if (state.mode === 'translate') loadTranslate();
+            } else {
+                showScreen('results');
+                document.getElementById('score-display').innerText = `${state.score} / ${state.total}`;
+            }
+        }
+
+        function toggleFS() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
